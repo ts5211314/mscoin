@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"grpc-common/ucenter/types/register"
+
 	"ucenter/internal/domain"
 	"ucenter/internal/svc"
 
@@ -18,6 +19,7 @@ type RegisterByPhoneLogic struct {
 	svcCtx *svc.ServiceContext
 	logx.Logger
 	CaptchaDomain *domain.CaptchaDomain
+	MemberDomain  *domain.MemberDomain
 }
 
 const RegisterCacheKey = "REGISTER:	"
@@ -28,6 +30,7 @@ func NewRegisterByPhoneLogic(ctx context.Context, svcCtx *svc.ServiceContext) *R
 		svcCtx:        svcCtx,
 		Logger:        logx.WithContext(ctx),
 		CaptchaDomain: domain.NewCaptchaDomain(),
+		MemberDomain:  domain.NewMemberDomain(svcCtx.Db),
 	}
 }
 
@@ -44,6 +47,35 @@ func (l *RegisterByPhoneLogic) RegisterByPhone(in *register.RegReq) (*register.R
 		return nil, errors.New("人机校验不通过")
 	}
 	logx.Info("人机校验通过")
+	redisValue := ""
+	err := l.svcCtx.Cache.GetCtx(context.Background(), RegisterCacheKey+in.Phone, &redisValue)
+	if err != nil {
+		logx.Info("验证码获取错误")
+	}
+	if in.Code != redisValue {
+		logx.Info("验证码输入错误")
+	}
+
+	mem, err := l.MemberDomain.FindByPhone(context.Background(), in.Phone)
+	if err != nil {
+		logx.Info("服务异常")
+	}
+	if mem != nil {
+		logx.Info("此手机号已经被注册")
+	}
+
+	//注册 存入数据库
+	err = l.MemberDomain.Register(
+		context.Background(),
+		in.Phone,
+		in.Password,
+		in.Username,
+		in.Country,
+		in.SuperPartner,
+		in.Promotion)
+	if err != nil {
+		return nil, errors.New("注册失败")
+	}
 	return &register.RegRes{}, nil
 }
 
@@ -64,5 +96,6 @@ func (l *RegisterByPhoneLogic) SendCode(in *register.CodeReq) (*register.CodeRes
 	if err != nil {
 		return nil, errors.New("验证码传入Cache失败")
 	}
+
 	return &register.CodeRes{}, nil
 }

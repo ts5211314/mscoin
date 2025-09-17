@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"errors"
 	mscoincommon "mscoin-common"
 	"mscoin-common/tools"
 	"net/http"
@@ -23,6 +24,10 @@ func (h *RegisterHandler) Register(w http.ResponseWriter, r *http.Request) {
 	if err := httpx.Parse(r, &req); err != nil {
 		httpx.ErrorCtx(r.Context(), w, err)
 		return
+	}
+	newResult := mscoincommon.NewResult()
+	if req.Captcha == nil {
+		httpx.OkJsonCtx(r.Context(), w, newResult.Deal(nil, errors.New("人机验证不通过")))
 	}
 	//需要获取ip
 	req.Ip = tools.GetRemoteClientIp(r)
