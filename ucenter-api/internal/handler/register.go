@@ -2,6 +2,7 @@ package handler
 
 import (
 	mscoincommon "mscoin-common"
+	"mscoin-common/tools"
 	"net/http"
 	"ucenter-api/internal/logic"
 	"ucenter-api/internal/svc"
@@ -23,7 +24,8 @@ func (h *RegisterHandler) Register(w http.ResponseWriter, r *http.Request) {
 		httpx.ErrorCtx(r.Context(), w, err)
 		return
 	}
-
+	//需要获取ip
+	req.Ip = tools.GetRemoteClientIp(r)
 	l := logic.NewRegisterLogic(r.Context(), h.svcCtx)
 	resp, err := l.Register(&req)
 	result := mscoincommon.NewResult().Deal(resp, err)

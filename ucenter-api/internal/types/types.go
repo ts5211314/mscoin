@@ -4,7 +4,20 @@
 package types
 
 type Request struct {
-	Name string `path:"name,options=you|me"`
+	Username     string      `json:"username"`
+	Password     string      `json:"password,omitempty"`
+	Captcha      *CaptchaReq `json:"captcha,omitempty"`
+	Phone        string      `json:"phone,omitempty"`
+	Promotion    string      `json:"promotion,omitempty"`
+	Code         string      `json:"code,omitempty"`
+	Country      string      `json:"country,omitempty"`
+	SuperPartner string      `json:"superPartner,omitempty"`
+	Ip           string      `json:"ip,omitempty"`
+}
+
+type CaptchaReq struct {
+	Server string `json:"server"`
+	Token  string `json:"token"`
 }
 
 type Response struct {

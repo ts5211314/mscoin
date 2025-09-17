@@ -40,9 +40,10 @@ func (l *RegisterByPhoneLogic) RegisterByPhone(in *register.RegReq) (*register.R
 		in.Captcha.Token,
 		2,
 		in.Ip)
-	if isVerify != nil {
-
+	if !isVerify {
+		return nil, errors.New("人机校验不通过")
 	}
+	logx.Info("人机校验通过")
 	return &register.RegRes{}, nil
 }
 
