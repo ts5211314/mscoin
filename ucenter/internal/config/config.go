@@ -10,8 +10,12 @@ type Config struct {
 	Mysql      MysqlConfig
 	CacheRedis cache.CacheConf
 	Captcha    CaptchaConf
+	JWT        AuthConfig
 }
-
+type AuthConfig struct {
+	AccessSecret string
+	AccessExpire int64
+}
 type MysqlConfig struct {
 	DataSource string
 }

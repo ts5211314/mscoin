@@ -13,11 +13,11 @@ import (
 )
 
 type MemberDomain struct {
-	MemberRepo repo.MemberRepo
+	memberRepo repo.MemberRepo
 }
 
 func (c *MemberDomain) FindByPhone(ctx context.Context, phone string) (*model.Member, error) {
-	mem, err := c.MemberRepo.FindByPhone(ctx, phone)
+	mem, err := c.memberRepo.FindByPhone(ctx, phone)
 	if err != nil {
 		logx.Error(err)
 		return nil, errors.New("数据库异常")
@@ -45,14 +45,19 @@ func (d *MemberDomain) Register(
 	mem.PromotionCode = promotion
 	mem.MemberLevel = model.GENERAL
 	mem.Salt = slt
-	err := d.MemberRepo.Save(ctx, mem)
+	mem.Avatar = "https://mszlu.oss-cn-beijing.aliyuncs.com/mscoin/defaultavatar.png"
+	err := d.memberRepo.Save(ctx, mem)
 	if err != nil {
 		logx.Info("数据库异常")
 	}
 	return nil
 }
+
+func (d *MemberDomain) UpdateLoginCount(ctx context.Context, id int64, step int) {
+	d.memberRepo.UpdateLoginCount(ctx, id, step)
+}
 func NewMemberDomain(db *msdb.MsDB) *MemberDomain {
 	return &MemberDomain{
-		MemberRepo: dao.NewMmberDao(db),
+		memberRepo: dao.NewMmberDao(db),
 	}
 }

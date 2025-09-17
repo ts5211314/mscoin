@@ -12,3 +12,6 @@ CacheRedis:
 Captcha:
   Vid: 1
   Key: 2
+JWT:
+  AccessSecret: "!@#$mscoin"
+  AccessExpire: 604800
