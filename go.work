@@ -4,6 +4,7 @@ toolchain go1.24.7
 
 use (
 	./grpc-common
+	./jobcenter
 	./mscoin-common
 	./ucenter
 	./ucenter-api
