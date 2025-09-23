@@ -3,6 +3,9 @@ package kline
 import (
 	"encoding/base64"
 	"encoding/json"
+	"jobcenter/internal/database"
+	"jobcenter/internal/domain"
+
 	"log"
 	"mscoin-common/tools"
 	"sync"
@@ -14,8 +17,9 @@ import (
 var secretKey = "004148A48D9335E147963C6F5B9C4E63"
 
 type kline struct {
-	wg sync.WaitGroup
-	c  OkxConfig
+	wg          sync.WaitGroup
+	c           OkxConfig
+	klineDomain *domain.KlineDomain
 }
 
 type OkxConfig struct {
@@ -27,19 +31,19 @@ type OkxConfig struct {
 }
 
 type OkxResult struct {
-	Code string   `json:"code"`
-	Msg  string   `json:"msg"`
-	Dtat []string `json:"data"`
+	Code string     `json:"code"`
+	Msg  string     `json:"msg"`
+	Data [][]string `json:"data"`
 }
 
 func (k *kline) Do(period string) {
 	k.wg.Add((2))
-	go k.getKlineData("BTC-USDT", period)
-	go k.getKlineData("ETH-USDT", period)
+	go k.getKlineData("BTC-USDT", "BTC/USDT", period)
+	go k.getKlineData("ETH-USDT", "ETH/USDT", period)
 	k.wg.Wait()
 }
 
-func (k *kline) getKlineData(instId string, period string) {
+func (k *kline) getKlineData(instId string, symbol string, period string) {
 	api := k.c.Host + "/api/v5/market/candles?" + instId + "&bar=" + period
 
 	timestamp := tools.ISO(time.Now())
@@ -65,12 +69,17 @@ func (k *kline) getKlineData(instId string, period string) {
 		k.wg.Done()
 		return
 	}
+	if result.Code == "0" {
+		k.klineDomain.SaveBatch(result.Data, symbol, period)
+	}
 }
 func NewKline(
 	c OkxConfig,
+	client *database.MongoClient,
 
 ) *kline {
 	return &kline{
-		c: c,
+		c:           c,
+		klineDomain: domain.NewKlineDomain(client),
 	}
 }
