@@ -20,6 +20,7 @@ type kline struct {
 	wg          sync.WaitGroup
 	c           OkxConfig
 	klineDomain *domain.KlineDomain
+	queueDomain *domain.QueueDomain
 }
 
 type OkxConfig struct {
@@ -71,15 +72,22 @@ func (k *kline) getKlineData(instId string, symbol string, period string) {
 	}
 	if result.Code == "0" {
 		k.klineDomain.SaveBatch(result.Data, symbol, period)
+		if "1m" == period {
+			//把最新的数据result.Data[0] 推送到market服务。推送到前端页面，实时进行变化
+			//kafka -> market kafka消费者进行数据消费 ->通过websocket通道发送到前端-> 前端更新数据
+			k.queueDomain.Send1mKline(result.Data[0], symbol)
+
+		}
 	}
 }
 func NewKline(
 	c OkxConfig,
-	client *database.MongoClient,
-
+	mongoClient *database.MongoClient,
+	kafkaClient *database.KafkaClient,
 ) *kline {
 	return &kline{
 		c:           c,
-		klineDomain: domain.NewKlineDomain(client),
+		klineDomain: domain.NewKlineDomain(mongoClient),
+		queueDomain: domain.NewQueueDomain(kafkaClient),
 	}
 }

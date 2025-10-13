@@ -1,0 +1,14 @@
+# 核心依赖库及版本
+transformers == 4.32.1
+Pillow == 9.4.0
+translate == 3.6.1
+torch == 2.3.0
+torchaudio == 2.3.0
+torchvision == 0.18.0
+
+# 辅助依赖
+huggingface-hub>=0.15.1
+filelock>=3.0.0
+requests>=2.25.0
+tqdm>=4.27.0
+numpy>=1.17

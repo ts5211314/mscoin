@@ -8,6 +8,7 @@ import (
 type ServiceContext struct {
 	Config      config.Config
 	MongoClient *database.MongoClient
+	KafkaClient *database.KafkaClient
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
