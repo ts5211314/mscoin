@@ -14,12 +14,20 @@ type CoinDomain struct {
 }
 
 func (d *CoinDomain) FindCoinInfo(ctx context.Context, unit string) (*model.Coin, error) {
-	coin, err := d.coinRepo.FindByUnit(ctx, unit)
+	/*coin, err := d.coinRepo.FindByUnit(ctx, unit)
 	if err != nil {
 		return nil, err
 	}
 	if coin == nil {
 		return nil, errors.New("not support this coin:" + unit)
+	}
+	return coin, nil*/
+	coin, err := d.coinRepo.FindByUnit(ctx, unit)
+	if err != nil {
+		return nil, err
+	}
+	if coin == nil {
+		return nil, errors.New("not sypport this coin:" + unit)
 	}
 	return coin, nil
 }
