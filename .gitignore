@@ -1,0 +1,8 @@
+# 忽略名为 blip-model 的文件
+blip-model
+
+# 忽略名为 blip-model 的文件夹（及内部所有内容）
+blip-model/
+
+# 忽略所有包含 blip-model 的路径（更灵活）
+*/blip-model/*
