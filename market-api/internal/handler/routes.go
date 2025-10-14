@@ -1,8 +1,9 @@
 package handler
 
 import (
-	"github.com/zeromicro/go-zero/rest"
 	"net/http"
+
+	"github.com/zeromicro/go-zero/rest"
 )
 
 type Routers struct {
